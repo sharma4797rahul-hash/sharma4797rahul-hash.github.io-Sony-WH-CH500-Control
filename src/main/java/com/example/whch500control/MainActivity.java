@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceive(Context context, Intent intent) {
                 int level = intent.getIntExtra(
-                    BluetoothDevice.EXTRA_BATTERY_LEVEL, -1
+                    "android.bluetooth.device.extra.BATTERY_LEVEL"
                 );
 
                 if (level >= 0 && level <= 100) {
