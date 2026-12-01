@@ -24,8 +24,7 @@ public class MusicWidgetProvider extends AppWidgetProvider {
     public void onUpdate(
             Context context,
             AppWidgetManager manager,
-            int[] widgetIds
-    ) {
+            int[] widgetIds) {
 
         for (int widgetId : widgetIds) {
             updateWidget(context, manager, widgetId);
@@ -34,43 +33,43 @@ public class MusicWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-
         super.onReceive(context, intent);
+
+        if (intent == null) return;
 
         String action = intent.getAction();
 
-        if (ACTION_PREVIOUS.equals(action)) {
+        try {
+            if (ACTION_PREVIOUS.equals(action)) {
+                MusicController.previous();
 
-            MusicController.previous();
+            } else if (ACTION_PLAY_PAUSE.equals(action)) {
+                MusicController.playPause();
 
-        } else if (ACTION_PLAY_PAUSE.equals(action)) {
-
-            MusicController.playPause();
-
-        } else if (ACTION_NEXT.equals(action)) {
-
-            MusicController.next();
+            } else if (ACTION_NEXT.equals(action)) {
+                MusicController.next();
+            }
+        } catch (Exception ignored) {
         }
 
-        if (ACTION_PREVIOUS.equals(action) ||
-            ACTION_PLAY_PAUSE.equals(action) ||
-            ACTION_NEXT.equals(action) ||
-            MusicNotificationListener.ACTION_MUSIC_UPDATE.equals(action)) {
+        if (ACTION_PREVIOUS.equals(action)
+                || ACTION_PLAY_PAUSE.equals(action)
+                || ACTION_NEXT.equals(action)
+                || MusicNotificationListener.ACTION_MUSIC_UPDATE
+                        .equals(action)) {
 
             updateAllWidgets(context);
         }
     }
 
     public static void updateAllWidgets(Context context) {
-
         AppWidgetManager manager =
                 AppWidgetManager.getInstance(context);
 
-        ComponentName component =
-                new ComponentName(
-                        context,
-                        MusicWidgetProvider.class
-                );
+        ComponentName component = new ComponentName(
+                context,
+                MusicWidgetProvider.class
+        );
 
         int[] ids = manager.getAppWidgetIds(component);
 
@@ -82,8 +81,7 @@ public class MusicWidgetProvider extends AppWidgetProvider {
     private static void updateWidget(
             Context context,
             AppWidgetManager manager,
-            int widgetId
-    ) {
+            int widgetId) {
 
         SharedPreferences data =
                 context.getSharedPreferences(
@@ -92,23 +90,19 @@ public class MusicWidgetProvider extends AppWidgetProvider {
                 );
 
         String title = data.getString(
-                "title",
-                "Nothing playing"
+                "title", "Nothing playing"
         );
 
         String artist = data.getString(
-                "artist",
-                "Play music to get started"
+                "artist", "Play music to get started"
         );
 
         String app = data.getString(
-                "app",
-                "Sony Audio"
+                "app", "Sony Audio"
         );
 
         boolean playing = data.getBoolean(
-                "playing",
-                false
+                "playing", false
         );
 
         RemoteViews views = new RemoteViews(
@@ -116,20 +110,9 @@ public class MusicWidgetProvider extends AppWidgetProvider {
                 R.layout.music_widget_layout
         );
 
-        views.setTextViewText(
-                R.id.widget_title,
-                title
-        );
-
-        views.setTextViewText(
-                R.id.widget_artist,
-                artist
-        );
-
-        views.setTextViewText(
-                R.id.widget_app,
-                app
-        );
+        views.setTextViewText(R.id.widget_title, title);
+        views.setTextViewText(R.id.widget_artist, artist);
+        views.setTextViewText(R.id.widget_app, app);
 
         views.setTextViewText(
                 R.id.widget_wave,
@@ -142,27 +125,21 @@ public class MusicWidgetProvider extends AppWidgetProvider {
         );
 
         setButtonIntent(
-                context,
-                views,
+                context, views,
                 R.id.widget_previous,
-                ACTION_PREVIOUS,
-                1
+                ACTION_PREVIOUS, 1
         );
 
         setButtonIntent(
-                context,
-                views,
+                context, views,
                 R.id.widget_play_pause,
-                ACTION_PLAY_PAUSE,
-                2
+                ACTION_PLAY_PAUSE, 2
         );
 
         setButtonIntent(
-                context,
-                views,
+                context, views,
                 R.id.widget_next,
-                ACTION_NEXT,
-                3
+                ACTION_NEXT, 3
         );
 
         manager.updateAppWidget(widgetId, views);
@@ -173,10 +150,13 @@ public class MusicWidgetProvider extends AppWidgetProvider {
             RemoteViews views,
             int viewId,
             String action,
-            int requestCode
-    ) {
+            int requestCode) {
 
-        Intent intent = new Intent(context, MusicWidgetProvider.class);
+        Intent intent = new Intent(
+                context,
+                MusicWidgetProvider.class
+        );
+
         intent.setAction(action);
 
         PendingIntent pendingIntent =
@@ -184,8 +164,8 @@ public class MusicWidgetProvider extends AppWidgetProvider {
                         context,
                         requestCode,
                         intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT |
-                        PendingIntent.FLAG_IMMUTABLE
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                                | PendingIntent.FLAG_IMMUTABLE
                 );
 
         views.setOnClickPendingIntent(
