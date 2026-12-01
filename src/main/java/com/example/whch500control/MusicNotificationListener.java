@@ -242,7 +242,7 @@ public class MusicNotificationListener extends NotificationListenerService {
         intent.putExtra("app", appName);
         intent.putExtra("playing", playing);
 
-        sendBroadcast(intent);
+        sendBroadcast(intent); MusicWidgetProvider.updateAllWidgets(this);
     }
 
     private void removeControllerCallback() {
