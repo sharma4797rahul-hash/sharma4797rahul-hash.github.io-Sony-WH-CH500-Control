@@ -1,3 +1,4 @@
+
 package com.example.whch500control;
 
 import android.Manifest;
@@ -6,7 +7,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
-import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -16,8 +17,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.audiofx.Equalizer;
-import android.view.Gravity;
 import android.view.View;
+import android.view.Gravity;
 import android.widget.*;
 
 import java.util.Locale;
@@ -25,11 +26,13 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     private LinearLayout root;
+
     private TextView connectionText;
     private TextView batteryText;
     private TextView equalizerStatus;
 
     private Equalizer equalizer;
+
     private BluetoothAdapter bluetoothAdapter;
 
     private short bandCount = 0;
@@ -38,57 +41,172 @@ public class MainActivity extends Activity {
 
     private boolean receiverRegistered = false;
 
+    private final String BATTERY_EXTRA =
+        "android.bluetooth.device.extra.BATTERY_LEVEL";
+
     private final BroadcastReceiver batteryReceiver =
         new BroadcastReceiver() {
+
             @Override
             public void onReceive(Context context, Intent intent) {
+
                 int level = intent.getIntExtra(
-                    "android.bluetooth.device.extra.BATTERY_LEVEL"
+                    BATTERY_EXTRA,
+                    -1
                 );
 
                 if (level >= 0 && level <= 100) {
-                    batteryText.setText(level + "%");
+
+                    batteryText.setText(
+                        "Battery: " + level + "%"
+                    );
+
                 }
             }
         };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
 
-        getWindow().setStatusBarColor(Color.rgb(12, 12, 16));
-        getWindow().setNavigationBarColor(Color.rgb(12, 12, 16));
+        getWindow().setStatusBarColor(
+            Color.rgb(12, 12, 16)
+        );
+
+        getWindow().setNavigationBarColor(
+            Color.rgb(12, 12, 16)
+        );
 
         BluetoothManager manager =
-            (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+            (BluetoothManager) getSystemService(
+                BLUETOOTH_SERVICE
+            );
 
-        bluetoothAdapter = manager.getAdapter();
+        bluetoothAdapter = manager != null
+            ? manager.getAdapter()
+            : null;
 
         buildInterface();
+
         initializeEqualizer();
+
         registerBatteryReceiver();
+
         checkBluetoothPermission();
+
         updateConnection();
     }
 
     private int dp(float value) {
-        return (int) (value * getResources()
-            .getDisplayMetrics().density);
+
+        return (int) (
+            value * getResources()
+                .getDisplayMetrics().density
+        );
     }
 
-    private GradientDrawable background(int color, int radius) {
-        GradientDrawable drawable = new GradientDrawable();
+    private GradientDrawable background(
+        int color,
+        int radius
+    ) {
+
+        GradientDrawable drawable =
+            new GradientDrawable();
+
         drawable.setColor(color);
         drawable.setCornerRadius(dp(radius));
+
         return drawable;
     }
 
-    private TextView text(String value, int size, int color) {
+    private TextView text(
+        String value,
+        int size,
+        int color
+    ) {
+
         TextView view = new TextView(this);
+
         view.setText(value);
         view.setTextSize(size);
         view.setTextColor(color);
+
         return view;
+    }
+
+    private LinearLayout card() {
+
+        LinearLayout layout =
+            new LinearLayout(this);
+
+        layout.setOrientation(
+            LinearLayout.VERTICAL
+        );
+
+        layout.setPadding(
+            dp(16),
+            dp(16),
+            dp(16),
+            dp(16)
+        );
+
+        layout.setBackground(
+            background(
+                Color.rgb(28, 28, 36),
+                18
+            )
+        );
+
+        return layout;
+    }
+
+    private void addSpace(int height) {
+
+        View space = new View(this);
+
+        root.addView(
+            space,
+            new LinearLayout.LayoutParams(
+                1,
+                dp(height)
+            )
+        );
+    }
+
+    private void addHeading(String name) {
+
+        TextView heading = text(
+            name,
+            15,
+            Color.rgb(255, 85, 85)
+        );
+
+        heading.setTypeface(
+            null,
+            Typeface.BOLD
+        );
+
+        root.addView(heading);
+
+        addSpace(8);
+    }
+
+    private Button button(String label) {
+
+        Button button = new Button(this);
+
+        button.setText(label);
+        button.setTextColor(Color.WHITE);
+
+        button.setBackground(
+            background(
+                Color.rgb(45, 45, 56),
+                12
+            )
+        );
+
+        return button;
     }
 
     private void buildInterface() {
@@ -96,26 +214,58 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
 
         root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(25), dp(20), dp(35));
-        root.setBackgroundColor(Color.rgb(12, 12, 16));
+
+        root.setOrientation(
+            LinearLayout.VERTICAL
+        );
+
+        root.setPadding(
+            dp(20),
+            dp(25),
+            dp(20),
+            dp(35)
+        );
+
+        root.setBackgroundColor(
+            Color.rgb(12, 12, 16)
+        );
 
         scroll.addView(root);
+
         setContentView(scroll);
 
-        TextView brand = text("SONY AUDIO", 13,
-            Color.rgb(255, 75, 75));
-        brand.setTypeface(null, Typeface.BOLD);
+        TextView brand = text(
+            "SONY AUDIO",
+            13,
+            Color.rgb(255, 75, 75)
+        );
+
+        brand.setTypeface(
+            null,
+            Typeface.BOLD
+        );
+
         root.addView(brand);
 
-        TextView title = text("WH-CH500", 30, Color.WHITE);
-        title.setTypeface(null, Typeface.BOLD);
+        TextView title = text(
+            "WH-CH500",
+            30,
+            Color.WHITE
+        );
+
+        title.setTypeface(
+            null,
+            Typeface.BOLD
+        );
+
         root.addView(title);
 
         TextView subtitle = text(
             "PERSONAL AUDIO CONTROL CENTER",
-            11, Color.LTGRAY
+            11,
+            Color.LTGRAY
         );
+
         root.addView(subtitle);
 
         addSpace(25);
@@ -124,97 +274,55 @@ public class MainActivity extends Activity {
 
         connectionText = text(
             "Checking Bluetooth...",
-            17, Color.WHITE
+            17,
+            Color.WHITE
         );
 
         batteryText = text(
             "Battery: Not reported",
-            15, Color.LTGRAY
+            15,
+            Color.LTGRAY
         );
 
         statusCard.addView(connectionText);
+
+        addSpaceTo(statusCard, 8);
+
         statusCard.addView(batteryText);
 
         root.addView(statusCard);
 
-        addSpace(22);
+        addSpace(25);
 
         addHeading("SOUND EQUALIZER");
 
         equalizerStatus = text(
             "Initializing audio effects...",
-            12, Color.LTGRAY
+            12,
+            Color.LTGRAY
         );
 
         root.addView(equalizerStatus);
 
-        addSpace(10);
+        addSpace(12);
 
         String[] names = {
-            "Bass", "Low Mid", "Mid",
-            "High Mid", "Treble"
+            "Bass",
+            "Low Mid",
+            "Mid",
+            "High Mid",
+            "Treble"
         };
 
         for (int i = 0; i < 5; i++) {
-            final int index = i;
 
-            LinearLayout item = new LinearLayout(this);
-            item.setOrientation(LinearLayout.VERTICAL);
-            item.setPadding(0, dp(9), 0, dp(9));
-
-            TextView label = text(
-                names[i] + "   0 dB",
-                14, Color.WHITE
+            createEqualizerControl(
+                names[i],
+                i
             );
-
-            SeekBar seek = new SeekBar(this);
-            seek.setMax(3000);
-            seek.setProgress(1500);
-
-            seek.setOnSeekBarChangeListener(
-                new SeekBar.OnSeekBarChangeListener() {
-
-                    @Override
-                    public void onProgressChanged(
-                        SeekBar bar, int progress,
-                        boolean fromUser
-                    ) {
-                        if (equalizer == null || !fromUser) return;
-
-                        short band = (short) index;
-
-                        if (band >= bandCount) return;
-
-                        short level = (short)
-                            (minLevel +
-                            (progress * (maxLevel - minLevel) / 3000));
-
-                        try {
-                            equalizer.setBandLevel(band, level);
-
-                            float db = level / 100f;
-
-                            label.setText(
-                                names[index] + "   " +
-                                String.format(Locale.US, "%.1f dB", db)
-                            );
-                        } catch (Exception ignored) {}
-                    }
-
-                    @Override
-                    public void onStartTrackingTouch(SeekBar bar) {}
-
-                    @Override
-                    public void onStopTrackingTouch(SeekBar bar) {}
-                }
-            );
-
-            item.addView(label);
-            item.addView(seek);
-            root.addView(item);
         }
 
-        addSpace(15);
+        addSpace(20);
 
         addHeading("SOUND PROFILES");
 
@@ -228,148 +336,287 @@ public class MainActivity extends Activity {
 
         addHeading("BLUETOOTH");
 
-        Button refresh = button("REFRESH CONNECTION");
-        refresh.setOnClickListener(v -> updateConnection());
+        Button refresh = button(
+            "REFRESH CONNECTION"
+        );
+
+        refresh.setOnClickListener(
+            v -> updateConnection()
+        );
+
         root.addView(refresh);
 
-        addSpace(12);
+        addSpace(15);
 
         TextView note = text(
-            "Note: Equalizer controls use Android audio effects. " +
-            "Battery information depends on what your phone " +
-            "receives from the headphones. This app does not " +
-            "modify Sony firmware.",
-            12, Color.LTGRAY
+            "Equalizer functionality depends on " +
+            "Android audio-effect support. Battery " +
+            "reporting depends on Bluetooth data " +
+            "provided by your headphones. This app " +
+            "cannot modify Sony firmware.",
+            12,
+            Color.LTGRAY
         );
 
         root.addView(note);
     }
 
-    private LinearLayout card() {
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(dp(16), dp(16), dp(16), dp(16));
-        layout.setBackground(background(
-            Color.rgb(28, 28, 36), 18
-        ));
-        return layout;
-    }
+    private void addSpaceTo(
+        LinearLayout layout,
+        int height
+    ) {
 
-    private void addHeading(String name) {
-        TextView heading = text(
-            name, 15, Color.rgb(255, 85, 85)
-        );
-        heading.setTypeface(null, Typeface.BOLD);
-
-        root.addView(heading);
-        addSpace(8);
-    }
-
-    private void addSpace(int height) {
         View space = new View(this);
-        root.addView(space,
+
+        layout.addView(
+            space,
             new LinearLayout.LayoutParams(
-                1, dp(height)
-            ));
+                1,
+                dp(height)
+            )
+        );
     }
 
-    private Button button(String label) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setTextColor(Color.WHITE);
-        button.setBackground(background(
-            Color.rgb(45, 45, 56), 12
-        ));
+    private void createEqualizerControl(
+        String name,
+        int controlIndex
+    ) {
 
-        return button;
+        LinearLayout item =
+            new LinearLayout(this);
+
+        item.setOrientation(
+            LinearLayout.VERTICAL
+        );
+
+        item.setPadding(
+            0,
+            dp(8),
+            0,
+            dp(8)
+        );
+
+        TextView label = text(
+            name + "   0 dB",
+            14,
+            Color.WHITE
+        );
+
+        SeekBar seek = new SeekBar(this);
+
+        seek.setMax(3000);
+        seek.setProgress(1500);
+
+        seek.setOnSeekBarChangeListener(
+
+            new SeekBar.OnSeekBarChangeListener() {
+
+                @Override
+                public void onProgressChanged(
+                    SeekBar bar,
+                    int progress,
+                    boolean fromUser
+                ) {
+
+                    if (!fromUser ||
+                        equalizer == null ||
+                        bandCount == 0) {
+
+                        return;
+                    }
+
+                    try {
+
+                        short band = getMappedBand(
+                            controlIndex
+                        );
+
+                        short level = (short) (
+                            minLevel +
+                            (
+                                progress *
+                                (maxLevel - minLevel)
+                                / 3000
+                            )
+                        );
+
+                        equalizer.setBandLevel(
+                            band,
+                            level
+                        );
+
+                        label.setText(
+                            name + "   " +
+                            String.format(
+                                Locale.US,
+                                "%.1f dB",
+                                level / 100f
+                            )
+                        );
+
+                    } catch (Exception ignored) {
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(
+                    SeekBar bar
+                ) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(
+                    SeekBar bar
+                ) {
+                }
+            }
+        );
+
+        item.addView(label);
+        item.addView(seek);
+
+        root.addView(item);
     }
 
-    private void addPresetButton(String name, int preset) {
-        Button b = button(name);
+    private short getMappedBand(int index) {
 
-        b.setOnClickListener(v -> applyPreset(preset));
+        if (bandCount <= 1) {
+            return 0;
+        }
 
-        LinearLayout.LayoutParams params =
-            new LinearLayout.LayoutParams(
-                -1, dp(48)
-            );
+        int mapped = Math.round(
+            index * (bandCount - 1) / 4f
+        );
 
-        params.bottomMargin = dp(8);
-
-        root.addView(b, params);
+        return (short) mapped;
     }
 
     private void initializeEqualizer() {
+
         try {
+
             equalizer = new Equalizer(0, 0);
+
             equalizer.setEnabled(true);
 
-            bandCount = equalizer.getNumberOfBands();
+            bandCount =
+                equalizer.getNumberOfBands();
 
-            short[] range = equalizer.getBandLevelRange();
+            short[] range =
+                equalizer.getBandLevelRange();
 
             minLevel = range[0];
             maxLevel = range[1];
 
             equalizerStatus.setText(
-                "Equalizer ready: " + bandCount + " bands"
+                "Equalizer ready: " +
+                bandCount +
+                " available bands"
             );
 
         } catch (Exception e) {
+
+            equalizer = null;
+
             equalizerStatus.setText(
                 "Equalizer unavailable on this device"
             );
-            equalizer = null;
         }
     }
 
     private void applyPreset(int preset) {
 
-        if (equalizer == null) {
-            Toast.makeText(this,
+        if (equalizer == null ||
+            bandCount == 0) {
+
+            Toast.makeText(
+                this,
                 "Equalizer unavailable",
-                Toast.LENGTH_SHORT).show();
+                Toast.LENGTH_SHORT
+            ).show();
+
             return;
         }
 
         int[][] profiles = {
+
             {0, 0, 0, 0, 0},
+
             {700, 500, 0, 100, 300},
+
             {-200, 100, 500, 600, 200},
+
             {-200, 0, 100, 500, 800},
+
             {500, 200, -100, 300, 500}
         };
 
+        String[] profileNames = {
+            "Balanced",
+            "Bass Boost",
+            "Vocal",
+            "Treble",
+            "Cinema"
+        };
+
         try {
+
             for (short i = 0; i < bandCount; i++) {
 
-                int value = profiles[preset][
-                    Math.min(i, 4)
-                ];
+                int profileIndex = Math.round(
+                    i * 4f / Math.max(1, bandCount - 1)
+                );
+
+                int value =
+                    profiles[preset][profileIndex] * 100;
 
                 value = Math.max(
                     minLevel,
-                    Math.min(maxLevel, value * 100)
+                    Math.min(maxLevel, value)
                 );
 
                 equalizer.setBandLevel(
-                    i, (short) value
+                    i,
+                    (short) value
                 );
             }
 
-            Toast.makeText(this,
-                "Profile applied: " +
-                new String[]{
-                    "Balanced", "Bass Boost",
-                    "Vocal", "Treble", "Cinema"
-                }[preset],
-                Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                this,
+                "Applied: " + profileNames[preset],
+                Toast.LENGTH_SHORT
+            ).show();
 
         } catch (Exception e) {
-            Toast.makeText(this,
+
+            Toast.makeText(
+                this,
                 "Could not apply profile",
-                Toast.LENGTH_SHORT).show();
+                Toast.LENGTH_SHORT
+            ).show();
         }
+    }
+
+    private void addPresetButton(
+        String name,
+        int preset
+    ) {
+
+        Button b = button(name);
+
+        b.setOnClickListener(
+            v -> applyPreset(preset)
+        );
+
+        LinearLayout.LayoutParams params =
+            new LinearLayout.LayoutParams(
+                -1,
+                dp(48)
+            );
+
+        params.bottomMargin = dp(8);
+
+        root.addView(b, params);
     }
 
     private void checkBluetoothPermission() {
@@ -380,7 +627,7 @@ public class MainActivity extends Activity {
             ) != PackageManager.PERMISSION_GRANTED) {
 
             requestPermissions(
-                new String[]{
+                new String[] {
                     Manifest.permission.BLUETOOTH_CONNECT
                 },
                 100
@@ -391,9 +638,11 @@ public class MainActivity extends Activity {
     private void updateConnection() {
 
         if (bluetoothAdapter == null) {
+
             connectionText.setText(
                 "Bluetooth unavailable"
             );
+
             return;
         }
 
@@ -405,32 +654,54 @@ public class MainActivity extends Activity {
             connectionText.setText(
                 "Bluetooth permission required"
             );
+
             return;
         }
 
         try {
-            int state = bluetoothAdapter
-                .getProfileConnectionState(
-                    android.bluetooth.BluetoothProfile.A2DP
+
+            int state =
+                bluetoothAdapter.getProfileConnectionState(
+                    BluetoothProfile.A2DP
                 );
 
             if (state ==
-                android.bluetooth.BluetoothProfile.STATE_CONNECTED) {
+                BluetoothProfile.STATE_CONNECTED) {
 
                 connectionText.setText(
                     "Bluetooth audio connected"
                 );
 
             } else {
+
                 connectionText.setText(
                     "Bluetooth audio not connected"
                 );
             }
 
         } catch (SecurityException e) {
+
             connectionText.setText(
                 "Bluetooth permission required"
             );
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+        int requestCode,
+        String[] permissions,
+        int[] grantResults
+    ) {
+
+        super.onRequestPermissionsResult(
+            requestCode,
+            permissions,
+            grantResults
+        );
+
+        if (requestCode == 100) {
+            updateConnection();
         }
     }
 
@@ -441,37 +712,53 @@ public class MainActivity extends Activity {
         );
 
         try {
+
             if (Build.VERSION.SDK_INT >= 33) {
+
                 registerReceiver(
                     batteryReceiver,
                     filter,
                     Context.RECEIVER_EXPORTED
                 );
+
             } else {
-                registerReceiver(batteryReceiver, filter);
+
+                registerReceiver(
+                    batteryReceiver,
+                    filter
+                );
             }
 
             receiverRegistered = true;
 
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+
             batteryText.setText(
-                "Battery: Not reported by headphones"
+                "Battery: Not available"
             );
         }
     }
 
     @Override
     protected void onDestroy() {
+
         super.onDestroy();
 
         if (receiverRegistered) {
+
             try {
                 unregisterReceiver(batteryReceiver);
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
         }
 
         if (equalizer != null) {
-            equalizer.release();
+
+            try {
+                equalizer.release();
+            } catch (Exception ignored) {
+            }
+
             equalizer = null;
         }
     }
