@@ -40,13 +40,28 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle assembleDebug --stacktrace
+        shell: bash
+        run: |
+          set +e
+          gradle assembleDebug --stacktrace --info 2>&1 | tee build-log.txt
+          RESULT=${PIPESTATUS[0]}
+
+          echo ""
+          echo "========== BUILD ERRORS =========="
+
+          grep -n -i -E "error:|failed|exception|Android resource linking failed|What went wrong" build-log.txt | tail -40 || true
+
+          echo "=================================="
+
+          exit $RESULT
 
       - name: Check APK
+        if: success()
         run: |
           find build/outputs/apk -name "*.apk"
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Sony-WH-CH500-APK
