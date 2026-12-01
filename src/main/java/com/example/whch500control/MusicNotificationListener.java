@@ -8,16 +8,17 @@ import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
 
 import java.util.List;
 
-public class MusicNotificationListener extends NotificationListenerService {
+public class MusicNotificationListener
+        extends NotificationListenerService {
 
     public static final String ACTION_MUSIC_UPDATE =
             "com.example.whch500control.MUSIC_UPDATE";
 
     private MediaSessionManager sessionManager;
-
     private MediaController activeController;
 
     private final MediaController.Callback controllerCallback =
@@ -51,57 +52,50 @@ public class MusicNotificationListener extends NotificationListenerService {
 
     @Override
     public void onListenerDisconnected() {
-        super.onListenerDisconnected();
-
         removeControllerCallback();
+        activeController = null;
 
         MusicController.setController(null);
 
         saveAndBroadcast(
-                "Nothing playing",
-                "",
-                "",
-                false
+                "Nothing playing", "", "", false
         );
+
+        sessionManager = null;
+        super.onListenerDisconnected();
     }
 
     private void refreshSessions() {
-
         if (sessionManager == null) return;
 
         try {
+            ComponentName component = new ComponentName(
+                    this,
+                    MusicNotificationListener.class
+            );
 
             List<MediaController> sessions =
-                    sessionManager.getActiveSessions(
-                            new ComponentName(
-                                    this,
-                                    MusicNotificationListener.class
-                            )
-                    );
+                    sessionManager.getActiveSessions(component);
 
             MediaController selected = null;
 
             if (sessions != null) {
-
-                // Prefer a currently playing session.
+                // First preference: a session currently playing.
                 for (MediaController controller : sessions) {
-
                     PlaybackState state =
                             controller.getPlaybackState();
 
                     if (state != null &&
-                        state.getState() == PlaybackState.STATE_PLAYING) {
-
+                            state.getState() ==
+                                    PlaybackState.STATE_PLAYING) {
                         selected = controller;
                         break;
                     }
                 }
 
-                // Otherwise use a session with metadata.
+                // Second preference: a session with track metadata.
                 if (selected == null) {
-
                     for (MediaController controller : sessions) {
-
                         if (controller.getMetadata() != null) {
                             selected = controller;
                             break;
@@ -111,13 +105,11 @@ public class MusicNotificationListener extends NotificationListenerService {
             }
 
             if (selected != activeController) {
-
                 removeControllerCallback();
 
                 activeController = selected;
 
                 if (activeController != null) {
-
                     activeController.registerCallback(
                             controllerCallback
                     );
@@ -125,9 +117,7 @@ public class MusicNotificationListener extends NotificationListenerService {
                     MusicController.setController(
                             activeController
                     );
-
                 } else {
-
                     MusicController.setController(null);
                 }
             }
@@ -135,9 +125,15 @@ public class MusicNotificationListener extends NotificationListenerService {
             updateMusicInfo();
 
         } catch (SecurityException e) {
-
             saveAndBroadcast(
                     "Notification access required",
+                    "",
+                    "",
+                    false
+            );
+        } catch (Exception e) {
+            saveAndBroadcast(
+                    "Unable to detect music",
                     "",
                     "",
                     false
@@ -146,84 +142,86 @@ public class MusicNotificationListener extends NotificationListenerService {
     }
 
     private void updateMusicInfo() {
-
         if (activeController == null) {
+            saveAndBroadcast(
+                    "Nothing playing", "", "", false
+            );
+            return;
+        }
+
+        try {
+            MediaMetadata metadata =
+                    activeController.getMetadata();
+
+            PlaybackState state =
+                    activeController.getPlaybackState();
+
+            String title = "Unknown track";
+            String artist = "Unknown artist";
+
+            if (metadata != null) {
+                String track = metadata.getString(
+                        MediaMetadata.METADATA_KEY_TITLE
+                );
+
+                String performer = metadata.getString(
+                        MediaMetadata.METADATA_KEY_ARTIST
+                );
+
+                if (track != null && !track.isEmpty()) {
+                    title = track;
+                }
+
+                if (performer != null && !performer.isEmpty()) {
+                    artist = performer;
+                }
+            }
+
+            boolean playing = state != null &&
+                    state.getState() ==
+                            PlaybackState.STATE_PLAYING;
+
+            String packageName =
+                    activeController.getPackageName();
+
+            String appName = packageName;
+
+            try {
+                appName = getPackageManager()
+                        .getApplicationLabel(
+                                getPackageManager()
+                                        .getApplicationInfo(
+                                                packageName, 0
+                                        )
+                        ).toString();
+            } catch (Exception ignored) {
+            }
 
             saveAndBroadcast(
-                    "Nothing playing",
+                    title, artist, appName, playing
+            );
+
+        } catch (Exception e) {
+            saveAndBroadcast(
+                    "Unable to read track",
                     "",
                     "",
                     false
             );
-
-            return;
         }
-
-        MediaMetadata metadata =
-                activeController.getMetadata();
-
-        PlaybackState state =
-                activeController.getPlaybackState();
-
-        String title = "Unknown track";
-        String artist = "Unknown artist";
-
-        if (metadata != null) {
-
-            String track = metadata.getString(
-                    MediaMetadata.METADATA_KEY_TITLE
-            );
-
-            String performer = metadata.getString(
-                    MediaMetadata.METADATA_KEY_ARTIST
-            );
-
-            if (track != null && !track.isEmpty()) {
-                title = track;
-            }
-
-            if (performer != null && !performer.isEmpty()) {
-                artist = performer;
-            }
-        }
-
-        boolean playing =
-                state != null &&
-                state.getState() == PlaybackState.STATE_PLAYING;
-
-        String packageName =
-                activeController.getPackageName();
-
-        String appName = packageName;
-
-        try {
-
-            appName = getPackageManager()
-                    .getApplicationLabel(
-                            getPackageManager()
-                                    .getApplicationInfo(packageName, 0)
-                    ).toString();
-
-        } catch (Exception ignored) {
-        }
-
-        saveAndBroadcast(
-                title,
-                artist,
-                appName,
-                playing
-        );
     }
 
     private void saveAndBroadcast(
             String title,
             String artist,
             String appName,
-            boolean playing
-    ) {
+            boolean playing) {
 
         SharedPreferences preferences =
-                getSharedPreferences("music_data", MODE_PRIVATE);
+                getSharedPreferences(
+                        "music_data",
+                        MODE_PRIVATE
+                );
 
         preferences.edit()
                 .putString("title", title)
@@ -233,7 +231,6 @@ public class MusicNotificationListener extends NotificationListenerService {
                 .apply();
 
         Intent intent = new Intent(ACTION_MUSIC_UPDATE);
-
         intent.setPackage(getPackageName());
 
         intent.putExtra("title", title);
@@ -241,13 +238,13 @@ public class MusicNotificationListener extends NotificationListenerService {
         intent.putExtra("app", appName);
         intent.putExtra("playing", playing);
 
-        sendBroadcast(intent); MusicWidgetProvider.updateAllWidgets(this);
+        sendBroadcast(intent);
+
+        MusicWidgetProvider.updateAllWidgets(this);
     }
 
     private void removeControllerCallback() {
-
         if (activeController != null) {
-
             try {
                 activeController.unregisterCallback(
                         controllerCallback
@@ -259,15 +256,13 @@ public class MusicNotificationListener extends NotificationListenerService {
 
     @Override
     public void onNotificationPosted(
-            android.service.notification.StatusBarNotification notification
-    ) {
+            StatusBarNotification notification) {
         refreshSessions();
     }
 
     @Override
     public void onNotificationRemoved(
-            android.service.notification.StatusBarNotification notification
-    ) {
+            StatusBarNotification notification) {
         refreshSessions();
     }
 }
