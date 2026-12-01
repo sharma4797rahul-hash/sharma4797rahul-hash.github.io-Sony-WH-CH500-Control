@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v5
 
       - name: Setup Java
@@ -26,19 +26,12 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME"
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
-          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-
-      - name: Accept Android licenses
-        run: |
-          yes | sdkmanager --licenses || true
-
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -46,11 +39,18 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
+
+      - name: Verify APK
+        run: |
+          echo "Checking generated APK..."
+          ls -lah build/outputs/apk/debug/
+          test -f build/outputs/apk/debug/*.apk
 
       - name: Upload APK
-  uses: actions/upload-artifact@v4
-  with:
-    name: Sony-WH-CH500-APK
-    path: build/outputs/apk/debug/*.apk
-    if-no-files-found: error
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sony-WH-CH500-APK
+          path: build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
