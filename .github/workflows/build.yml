@@ -25,13 +25,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+      - name: Install Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -41,11 +42,9 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Verify APK
+      - name: Check APK
         run: |
-          echo "Checking generated APK..."
-          ls -lah build/outputs/apk/debug/
-          test -f build/outputs/apk/debug/*.apk
+          find build/outputs/apk -name "*.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -53,4 +52,3 @@ jobs:
           name: Sony-WH-CH500-APK
           path: build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 7
