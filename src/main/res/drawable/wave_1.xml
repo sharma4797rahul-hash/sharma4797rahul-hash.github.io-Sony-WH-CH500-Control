@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="40dp"
+    android:viewportWidth="100"
+    android:viewportHeight="40">
+    <path android:pathData="M0.00,25.47 C4.17,25.47 8.33,32.53 12.50,32.53 C16.67,32.53 20.83,32.25 25.00,32.25 C29.17,32.25 33.33,24.79 37.50,24.79 C41.67,24.79 45.83,14.53 50.00,14.53 C54.17,14.53 58.33,7.47 62.50,7.47 C66.67,7.47 70.83,7.75 75.00,7.75 C79.17,7.75 83.33,15.21 87.50,15.21 C91.67,15.21 95.83,25.47 100.00,25.47" android:strokeColor="#087BFF" android:strokeWidth="2.2" android:strokeAlpha="0.52" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M0.00,27.36 C4.17,27.36 8.33,27.41 12.50,27.41 C16.67,27.41 20.83,23.12 25.00,23.12 C29.17,23.12 33.33,17.00 37.50,17.00 C41.67,17.00 45.83,12.64 50.00,12.64 C54.17,12.64 58.33,12.59 62.50,12.59 C66.67,12.59 70.83,16.88 75.00,16.88 C79.17,16.88 83.33,23.00 87.50,23.00 C91.67,23.00 95.83,27.36 100.00,27.36" android:strokeColor="#00E5FF" android:strokeWidth="1.45" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M0.00,25.82 C4.17,25.82 8.33,23.87 12.50,23.87 C16.67,23.87 20.83,20.82 25.00,20.82 C29.17,20.82 33.33,18.47 37.50,18.47 C41.67,18.47 45.83,18.18 50.00,18.18 C54.17,18.18 58.33,20.13 62.50,20.13 C66.67,20.13 70.83,23.18 75.00,23.18 C79.17,23.18 83.33,25.53 87.50,25.53 C91.67,25.53 95.83,25.82 100.00,25.82" android:strokeColor="#8AF5FF" android:strokeWidth="0.85" android:strokeAlpha="0.82" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
