@@ -4,22 +4,13 @@
     android:layout_height="match_parent"
     android:background="#080D19">
 
-    <!-- Album artwork background -->
+    <!-- Clear album artwork background -->
     <ImageView
         android:id="@+id/widget_artwork"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
         android:visibility="gone" />
-
-    <!-- RemoteViews-compatible dark overlay -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#B0081020"
-        android:text=""
-        android:clickable="false"
-        android:focusable="false" />
 
     <!-- Widget content -->
     <LinearLayout
@@ -29,7 +20,7 @@
         android:gravity="center_vertical"
         android:padding="18dp">
 
-        <!-- App name and headphone battery -->
+        <!-- App name and battery -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -69,19 +60,19 @@
             android:maxLines="1"
             android:ellipsize="end" />
 
-        <!-- Artist name -->
+        <!-- Artist -->
         <TextView
             android:id="@+id/widget_artist"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
             android:text="Play music to get started"
-            android:textColor="#D0E8F5"
+            android:textColor="#FFFFFF"
             android:textSize="13sp"
             android:maxLines="1"
             android:ellipsize="end" />
 
-        <!-- Wave visualizer -->
+        <!-- Quantum Waves -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="40dp"
