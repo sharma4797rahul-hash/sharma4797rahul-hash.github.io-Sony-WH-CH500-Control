@@ -1,0 +1,16 @@
+name: OpenAI Workflow
+on:
+  push:
+    branches: [ main ]
+jobs:
+  openai:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Run OpenAI Script
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          echo "Your script to interact with OpenAI goes here"
