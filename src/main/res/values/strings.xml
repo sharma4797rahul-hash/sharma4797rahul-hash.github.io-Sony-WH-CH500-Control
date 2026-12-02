@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="volume_key_service_description">Lets WH-CH500 Control detect double press, triple press and long press on the volume buttons so you can run custom music commands.</string>
+</resources>
