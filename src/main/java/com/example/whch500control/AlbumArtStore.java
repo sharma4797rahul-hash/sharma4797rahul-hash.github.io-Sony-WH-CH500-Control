@@ -3,18 +3,21 @@ package com.example.whch500control;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
 
 import java.io.File;
 import java.io.FileOutputStream;
 
-/**
- * Stores the current track artwork for the home-screen widget.
- * The widget reads a small, blurred copy so the image stays lightweight.
- */
 public final class AlbumArtStore {
-    private static final String FILE_NAME = "current_album_art.jpg";
 
-    private AlbumArtStore() { }
+    private static final String FILE_NAME = "current_album_art.jpg";
+    private static final int MAX_EDGE = 900;
+
+    private AlbumArtStore() {}
 
     public static synchronized void save(Context context, Bitmap source) {
         if (source == null) {
@@ -22,37 +25,121 @@ public final class AlbumArtStore {
             return;
         }
 
-        File target = new File(context.getFilesDir(), FILE_NAME);
-        try (FileOutputStream output = new FileOutputStream(target)) {
-            Bitmap scaled = Bitmap.createScaledBitmap(source, 420, 420, true);
-            scaled.compress(Bitmap.CompressFormat.JPEG, 82, output);
-            output.flush();
-            if (scaled != source && !scaled.isRecycled()) scaled.recycle();
+        Bitmap scaled = null;
+
+        try {
+            int width = source.getWidth();
+            int height = source.getHeight();
+
+            float scale = Math.min(
+                    1f,
+                    (float) MAX_EDGE / Math.max(width, height)
+            );
+
+            if (scale < 1f) {
+                scaled = Bitmap.createScaledBitmap(
+                        source,
+                        Math.max(1, Math.round(width * scale)),
+                        Math.max(1, Math.round(height * scale)),
+                        true
+                );
+            }
+
+            Bitmap toSave = scaled != null ? scaled : source;
+
+            File target = new File(
+                    context.getFilesDir(),
+                    FILE_NAME
+            );
+
+            try (FileOutputStream output =
+                         new FileOutputStream(target)) {
+
+                toSave.compress(
+                        Bitmap.CompressFormat.JPEG,
+                        95,
+                        output
+                );
+
+                output.flush();
+            }
+
         } catch (Exception ignored) {
-            // The app and widget continue using the Arctic Cyber fallback.
+        } finally {
+            if (scaled != null
+                    && scaled != source
+                    && !scaled.isRecycled()) {
+                scaled.recycle();
+            }
         }
     }
 
     public static synchronized Bitmap loadForWidget(Context context) {
-        File source = new File(context.getFilesDir(), FILE_NAME);
-        if (!source.exists()) return null;
 
-        Bitmap original = BitmapFactory.decodeFile(source.getAbsolutePath());
+        File file = new File(
+                context.getFilesDir(),
+                FILE_NAME
+        );
+
+        if (!file.exists()) return null;
+
+        Bitmap original = BitmapFactory.decodeFile(
+                file.getAbsolutePath()
+        );
+
         if (original == null) return null;
 
-        // Downsample then enlarge to create a soft background without a
-        // costly real-time blur operation.
-        Bitmap small = Bitmap.createScaledBitmap(original, 32, 32, true);
-        Bitmap blurred = Bitmap.createScaledBitmap(small, 480, 270, true);
+        Bitmap rounded = Bitmap.createBitmap(
+                original.getWidth(),
+                original.getHeight(),
+                Bitmap.Config.ARGB_8888
+        );
 
-        if (small != original && !small.isRecycled()) small.recycle();
-        if (original != blurred && !original.isRecycled()) original.recycle();
-        return blurred;
+        Canvas canvas = new Canvas(rounded);
+
+        Paint paint = new Paint(
+                Paint.ANTI_ALIAS_FLAG |
+                Paint.FILTER_BITMAP_FLAG
+        );
+
+        BitmapShader shader = new BitmapShader(
+                original,
+                Shader.TileMode.CLAMP,
+                Shader.TileMode.CLAMP
+        );
+
+        paint.setShader(shader);
+
+        float radius = Math.min(
+                original.getWidth(),
+                original.getHeight()
+        ) * 0.045f;
+
+        RectF bounds = new RectF(
+                0,
+                0,
+                original.getWidth(),
+                original.getHeight()
+        );
+
+        canvas.drawRoundRect(
+                bounds,
+                radius,
+                radius,
+                paint
+        );
+
+        original.recycle();
+
+        return rounded;
     }
 
     public static synchronized void clear(Context context) {
         try {
-            new File(context.getFilesDir(), FILE_NAME).delete();
+            new File(
+                    context.getFilesDir(),
+                    FILE_NAME
+            ).delete();
         } catch (Exception ignored) {
         }
     }
