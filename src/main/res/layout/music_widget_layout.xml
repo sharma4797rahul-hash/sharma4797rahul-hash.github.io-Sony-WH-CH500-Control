@@ -12,12 +12,16 @@
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
-    <!-- Dark overlay for readable text -->
-    <View
+    <!-- RemoteViews-compatible dark overlay -->
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#B0081020" />
+        android:background="#B0081020"
+        android:text=""
+        android:clickable="false"
+        android:focusable="false" />
 
+    <!-- Widget content -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -25,6 +29,7 @@
         android:gravity="center_vertical"
         android:padding="18dp">
 
+        <!-- App name and headphone battery -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -51,6 +56,7 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Track title -->
         <TextView
             android:id="@+id/widget_title"
             android:layout_width="match_parent"
@@ -63,6 +69,7 @@
             android:maxLines="1"
             android:ellipsize="end" />
 
+        <!-- Artist name -->
         <TextView
             android:id="@+id/widget_artist"
             android:layout_width="match_parent"
@@ -74,6 +81,7 @@
             android:maxLines="1"
             android:ellipsize="end" />
 
+        <!-- Wave visualizer -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="40dp"
@@ -132,9 +140,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:src="@drawable/wave_7" />
+
             </ViewFlipper>
         </FrameLayout>
 
+        <!-- Playback controls -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -171,6 +181,7 @@
                 android:text="▶|"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp" />
+
         </LinearLayout>
 
     </LinearLayout>
