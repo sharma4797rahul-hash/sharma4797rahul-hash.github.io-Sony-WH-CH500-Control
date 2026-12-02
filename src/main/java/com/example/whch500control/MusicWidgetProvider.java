@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.view.View;
 import android.widget.RemoteViews;
 
 public class MusicWidgetProvider extends AppWidgetProvider {
@@ -114,10 +115,27 @@ public class MusicWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widget_artist, artist);
         views.setTextViewText(R.id.widget_app, app);
 
-        views.setTextViewText(
-                R.id.widget_wave,
-                playing ? "▂▄▆█▆▄▂" : "▁▁▁▁▁▁▁"
+        // Animated wave only while music is playing.
+        views.setViewVisibility(
+                R.id.widget_wave_playing,
+                playing ? View.VISIBLE : View.GONE
         );
+        views.setViewVisibility(
+                R.id.widget_wave_idle,
+                playing ? View.GONE : View.VISIBLE
+        );
+
+        // Headphone battery, shown only when the headphones report it.
+        int battery = BatteryHelper.get(context);
+        if (battery >= 0) {
+            views.setTextViewText(
+                    R.id.widget_battery,
+                    "\uD83C\uDFA7 " + battery + "%"
+            );
+            views.setViewVisibility(R.id.widget_battery, View.VISIBLE);
+        } else {
+            views.setViewVisibility(R.id.widget_battery, View.GONE);
+        }
 
         views.setTextViewText(
                 R.id.widget_play_pause,
